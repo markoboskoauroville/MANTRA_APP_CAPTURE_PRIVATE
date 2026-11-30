@@ -83,6 +83,15 @@ decoding, seeking, and files cut off mid-write):
 CI (`.github/workflows/build.yml`) runs that test and builds the universal macOS app on every push; the
 built `.app` is attached to the run as an artifact.
 
+## Status
+
+* **MKV writer** (`MatroskaKit`): built and tested on Linux with real ffmpeg — three tracks, clean decode,
+  seeking, and recovery of files cut off mid-write (`scripts/test_muxer.sh`).
+* **macOS app** (capture, preview, encoders, UI): written against the Apple SDKs but, so far, **not yet
+  compiled or run on a Mac** — it was authored in a Linux container. If `./scripts/build_app.sh` reports a
+  compile error, that is the first thing to fix; please open an issue or paste the error.
+* **CI** needs GitHub Actions minutes: private repositories use a paid quota, public ones are free.
+
 ## Notes
 
 * Application capture records that application's windows on the chosen monitor (like OBS). Windows of

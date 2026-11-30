@@ -114,6 +114,9 @@ final class Recorder {
             // Flushes the encoder; its output callbacks are queued on this queue ahead of the block below.
             self.encoder.finish()
             self.queue.async {
+                if self.writer == nil {
+                    self.fail("Nothing was recorded: no video frames arrived from the selected application.")
+                }
                 self.writer?.finish()
                 self.updateStats()
                 self.writer = nil

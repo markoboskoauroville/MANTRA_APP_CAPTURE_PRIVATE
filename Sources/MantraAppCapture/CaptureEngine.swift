@@ -22,7 +22,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate {
     var onAudio: (@Sendable (CMSampleBuffer) -> Void)?
     var onStopped: (@Sendable (String) -> Void)?
 
-    private var stream: SCStream?
+    private var activeStream: SCStream?
     private var stopping = false
     private let videoQueue = DispatchQueue(label: "mantra.capture.video", qos: .userInteractive)
     private let audioQueue = DispatchQueue(label: "mantra.capture.audio", qos: .userInteractive)
@@ -55,13 +55,13 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate {
         try newStream.addStreamOutput(self, type: .audio, sampleHandlerQueue: audioQueue)
         stopping = false
         try await newStream.startCapture()
-        stream = newStream
+        activeStream = newStream
     }
 
     func stop() async {
         stopping = true
-        let current = stream
-        stream = nil
+        let current = activeStream
+        activeStream = nil
         if let current {
             try? await current.stopCapture()
         }

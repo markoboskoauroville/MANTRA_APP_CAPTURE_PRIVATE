@@ -1,5 +1,9 @@
 // swift-tools-version:5.9
+import Foundation
 import PackageDescription
+
+// Absolute path, so the linker finds the plist no matter what its working directory is.
+let packageDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
 
 let package = Package(
     name: "MantraAppCapture",
@@ -22,7 +26,7 @@ let package = Package(
                     "-Xlinker", "-sectcreate",
                     "-Xlinker", "__TEXT",
                     "-Xlinker", "__info_plist",
-                    "-Xlinker", "Resources/Info.plist",
+                    "-Xlinker", "\(packageDirectory)/Resources/Info.plist",
                 ]),
             ]
         ),
