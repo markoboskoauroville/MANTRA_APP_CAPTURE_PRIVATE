@@ -1,0 +1,2 @@
+# MANTRA_APP_CAPTURE_PRIVATE
+App Capture (Mantra)
