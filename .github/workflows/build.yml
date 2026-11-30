@@ -1,0 +1,49 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  macos-app:
+    name: Build macOS app
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build (release, universal)
+        run: |
+          set -o pipefail
+          swift build -c release --arch arm64 --arch x86_64 2>&1 | tee build.log || {
+            # Surface compiler errors as annotations so they are readable without opening the raw log.
+            grep -E "error:" build.log | sort -u | head -60 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          }
+
+      - name: Package .app
+        run: ./scripts/build_app.sh
+
+      - name: Zip
+        run: ditto -c -k --keepParent "dist/Mantra App Capture.app" MantraAppCapture-macOS.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MantraAppCapture-macOS
+          path: MantraAppCapture-macOS.zip
+
+  muxer:
+    name: Test MKV muxer (Linux + ffmpeg)
+    runs-on: ubuntu-latest
+    container: swift:6.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: apt-get update && apt-get install -y --no-install-recommends ffmpeg python3
+      - name: Test
+        run: ./scripts/test_muxer.sh

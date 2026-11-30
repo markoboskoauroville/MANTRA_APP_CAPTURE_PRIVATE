@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+dist/
+*.app
+*.mkv
+.DS_Store
+xcuserdata/
+DerivedData/
