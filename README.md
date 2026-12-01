@@ -105,3 +105,8 @@ built `.app` is attached to the run as an artifact.
 * Whole-monitor mode records all desktop sound (except this app's own).
 * Static screens produce no new frames from macOS; the recorder repeats the last frame once a second so
   the video track never goes silent.
+
+## Lessons
+
+- v2 (1.12.2026): launch crash. `SCStreamConfiguration.backgroundColor` is an unretained `assign` CGColorRef; never pass a temporary colour (use `CGColor.black`).
+- Releases are `vN` (Info.plist CFBundleVersion and `let VERSION` must match). Install re-signed "Mantra Apps" so permissions survive updates.
