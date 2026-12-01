@@ -71,8 +71,8 @@ jobs:
           if [ "$BRANCH" = "main" ]; then
             TAG="latest"; PRERELEASE=""
           else
-            SAFE="$(echo "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
-            TAG="build-$SAFE"; PRERELEASE="--prerelease"
+            SAFE="$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
+            TAG="build-${SAFE%-}"; PRERELEASE="--prerelease"
           fi
           SHORT="$(git rev-parse --short HEAD)"
           # Replace the previous build for this tag.
