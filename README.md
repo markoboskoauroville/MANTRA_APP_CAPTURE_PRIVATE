@@ -110,3 +110,5 @@ built `.app` is attached to the run as an artifact.
 
 - v2 (1.12.2026): launch crash. `SCStreamConfiguration.backgroundColor` is an unretained `assign` CGColorRef; never pass a temporary colour (use `CGColor.black`).
 - Releases are `vN` (Info.plist CFBundleVersion and `let VERSION` must match). Install re-signed "Mantra Apps" so permissions survive updates.
+- v4: selecting a file in the default file manager needs NSAppleEventsUsageDescription (Path Finder here); macOS asks once.
+- The microphone is opened shared (AVCaptureSession), never exclusively.
