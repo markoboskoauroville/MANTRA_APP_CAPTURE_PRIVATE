@@ -7,8 +7,12 @@ on:
 
 jobs:
   macos-app:
-    name: Build macOS app
-    runs-on: macos-14
+    name: Build macOS app (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15, macos-26]
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +38,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MantraAppCapture-macOS
+          name: MantraAppCapture-macOS-${{ matrix.os }}
           path: MantraAppCapture-macOS.zip
 
   muxer:
