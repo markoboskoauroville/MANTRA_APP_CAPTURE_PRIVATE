@@ -1,25 +1,35 @@
 name: Build
 
+# Builds the app on every push to any branch, on pull requests, and on demand.
+# Every successful build is published as a GitHub Release (a normal download link, no login needed):
+#   * main              -> release tagged  "latest"
+#   * any other branch  -> pre-release tagged "build-<branch>"
+
 on:
   push:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   macos-app:
-    name: Build macOS app (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, macos-15, macos-26]
+    name: Build macOS app
+    runs-on: macos-latest
+    permissions:
+      contents: write   # needed to publish the release
     steps:
       - uses: actions/checkout@v4
 
-      - name: Swift version
-        run: swift --version
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
 
-      - name: Build (release, universal)
+      - name: Build (release, universal arm64 + x86_64)
         run: |
           set -o pipefail
           swift build -c release --arch arm64 --arch x86_64 2>&1 | tee build.log || {
@@ -33,13 +43,46 @@ jobs:
       - name: Package .app
         run: ./scripts/build_app.sh
 
+      - name: Verify the package
+        run: |
+          APP="dist/Mantra App Capture.app"
+          plutil -lint "$APP/Contents/Info.plist"
+          lipo -info "$APP/Contents/MacOS/MantraAppCapture"
+          lipo -info "$APP/Contents/MacOS/MantraAppCapture" | grep -q arm64
+          lipo -info "$APP/Contents/MacOS/MantraAppCapture" | grep -q x86_64
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          # The embedded microphone usage text must be present, or macOS kills the app on first mic use.
+          plutil -extract NSMicrophoneUsageDescription raw "$APP/Contents/Info.plist"
+
       - name: Zip
         run: ditto -c -k --keepParent "dist/Mantra App Capture.app" MantraAppCapture-macOS.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MantraAppCapture-macOS-${{ matrix.os }}
+          name: MantraAppCapture-macOS
           path: MantraAppCapture-macOS.zip
+
+      - name: Publish release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = "main" ]; then
+            TAG="latest"; PRERELEASE=""
+          else
+            SAFE="$(echo "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
+            TAG="build-$SAFE"; PRERELEASE="--prerelease"
+          fi
+          SHORT="$(git rev-parse --short HEAD)"
+          # Replace the previous build for this tag.
+          gh release delete "$TAG" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$TAG" MantraAppCapture-macOS.zip $PRERELEASE \
+            --target "$GITHUB_SHA" \
+            --title "Mantra App Capture ($BRANCH @ $SHORT)" \
+            --notes "Automatic build of \`$BRANCH\` at $SHORT. Unzip, then right-click the app and choose Open the first time (it is ad-hoc signed, not notarized)."
+          echo "### Download" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}" >> "$GITHUB_STEP_SUMMARY"
 
   muxer:
     name: Test MKV muxer (Linux + ffmpeg)
