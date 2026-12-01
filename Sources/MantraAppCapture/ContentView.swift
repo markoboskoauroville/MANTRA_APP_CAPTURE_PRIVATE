@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct ContentView: View {
@@ -170,24 +171,12 @@ struct ContentView: View {
             .keyboardShortcut("r", modifiers: .command)
             .disabled(model.isFinalizing || (!model.isRecording && !model.captureRunning))
 
-            VStack(alignment: .leading, spacing: 2) {
-                if model.isRecording {
-                    Text("\(ContentView.clock(model.elapsed))  ·  \(ContentView.bytes(model.fileSize))")
-                        .font(.system(.body, design: .monospaced))
-                } else if model.isFinalizing {
-                    Text("Finishing file…")
-                } else if let url = model.lastRecording {
-                    Text("Saved \(url.lastPathComponent) · \(ContentView.bytes(model.fileSize))")
-                        .font(.callout)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                } else {
-                    Text("Saves to your Movies folder as AppCapture_<date>.mkv")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
+            // An AppKit label: the SwiftUI Text here stayed at its old position (over the preview) when the window
+            // was resized during a recording.
+            StatusLabel(text: statusText, monospaced: model.isRecording,
+                        dimmed: !model.isRecording && !model.isFinalizing && model.lastRecording == nil)
+                .frame(height: 20)
+                .frame(maxWidth: .infinity)
             Button {
                 model.revealLastRecording()
             } label: {
@@ -200,6 +189,17 @@ struct ContentView: View {
         }
     }
 
+    private var statusText: String {
+        if model.isRecording {
+            return "\(ContentView.clock(model.elapsed))  ·  \(ContentView.bytes(model.fileSize))"
+        }
+        if model.isFinalizing { return "Finishing file…" }
+        if let url = model.lastRecording {
+            return "Saved \(url.lastPathComponent) · \(ContentView.bytes(model.fileSize))"
+        }
+        return "Saves to your Movies folder as AppCapture_<date>.mkv"
+    }
+
     // MARK: Formatting
 
     static func clock(_ seconds: TimeInterval) -> String {
@@ -209,6 +209,27 @@ struct ContentView: View {
 
     static func bytes(_ count: UInt64) -> String {
         ByteCountFormatter.string(fromByteCount: Int64(count), countStyle: .file)
+    }
+}
+
+/// One line of text that AppKit lays out, so it always moves and resizes with the record bar.
+struct StatusLabel: NSViewRepresentable {
+    let text: String
+    let monospaced: Bool
+    let dimmed: Bool
+
+    func makeNSView(context: Context) -> NSTextField {
+        let field = NSTextField(labelWithString: "")
+        field.lineBreakMode = .byTruncatingMiddle
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
+    func updateNSView(_ field: NSTextField, context: Context) {
+        field.stringValue = text
+        field.font = monospaced ? .monospacedSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 12)
+        field.textColor = dimmed ? .secondaryLabelColor : .labelColor
     }
 }
 
