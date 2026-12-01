@@ -338,9 +338,20 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Finder with the newest recording selected (also one from an earlier run); with none yet, the Movies folder.
     func revealLastRecording() {
-        guard let url = lastRecording else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([url])
+        let folder = recordingsFolder()
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
+        // The names carry the date and time (AppCapture_yyyy-MM-dd_HH-mm-ss), so the last name is the newest.
+        let newest = files
+            .filter { $0.lastPathComponent.hasPrefix("AppCapture_") && $0.pathExtension == "mkv" }
+            .max { $0.lastPathComponent < $1.lastPathComponent }
+        if let url = newest {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } else {
+            NSWorkspace.shared.open(folder)
+        }
     }
 
     func openScreenRecordingSettings() {
@@ -374,13 +385,16 @@ final class AppModel: ObservableObject {
 
     // MARK: Helpers
 
-    private func nextFileURL() -> URL {
-        let movies = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask).first
+    private func recordingsFolder() -> URL {
+        FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Movies")
+    }
+
+    private func nextFileURL() -> URL {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
-        return movies.appendingPathComponent("AppCapture_\(formatter.string(from: Date())).mkv")
+        return recordingsFolder().appendingPathComponent("AppCapture_\(formatter.string(from: Date())).mkv")
     }
 
     private func pixelSize(of display: SCDisplay) -> (width: Int, height: Int) {

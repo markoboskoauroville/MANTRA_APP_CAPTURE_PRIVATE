@@ -188,9 +188,15 @@ struct ContentView: View {
                 }
             }
             Spacer()
-            if model.lastRecording != nil && !model.isRecording {
-                Button("Show in Finder") { model.revealLastRecording() }
+            Button {
+                model.revealLastRecording()
+            } label: {
+                Image(systemName: "folder")
+                    .font(.title3)
+                    .padding(.vertical, 4)
             }
+            .help("Show the latest recording in Finder")
+            .accessibilityLabel("Show the latest recording in Finder")
         }
     }
 
