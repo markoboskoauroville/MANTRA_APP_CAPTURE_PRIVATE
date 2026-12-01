@@ -2,7 +2,7 @@ name: Build
 
 # Builds the app on every push to any branch, on pull requests, and on demand.
 # Every successful build is published as a GitHub Release (a normal download link, no login needed):
-#   * main              -> release tagged  "latest"
+#   * main              -> release tagged  "vN" (N = CFBundleVersion), marked Latest
 #   * any other branch  -> pre-release tagged "build-<branch>"
 
 on:
@@ -71,15 +71,16 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           if [ "$BRANCH" = "main" ]; then
-            TAG="latest"; PRERELEASE=""
+            TAG="v$(plutil -extract CFBundleVersion raw Resources/Info.plist)"; FLAGS="--latest"
+            grep -qx "let VERSION = ${TAG#v}" Sources/MantraAppCapture/MantraApp.swift
           else
             SAFE="$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
-            TAG="build-${SAFE%-}"; PRERELEASE="--prerelease"
+            TAG="build-${SAFE%-}"; FLAGS="--prerelease"
           fi
           SHORT="$(git rev-parse --short HEAD)"
           # Replace the previous build for this tag.
           gh release delete "$TAG" --cleanup-tag --yes 2>/dev/null || true
-          gh release create "$TAG" MantraAppCapture-macOS.zip $PRERELEASE \
+          gh release create "$TAG" MantraAppCapture-macOS.zip $FLAGS \
             --target "$GITHUB_SHA" \
             --title "Mantra App Capture ($BRANCH @ $SHORT)" \
             --notes "Automatic build of \`$BRANCH\` at $SHORT. Unzip, then right-click the app and choose Open the first time (it is ad-hoc signed, not notarized)."

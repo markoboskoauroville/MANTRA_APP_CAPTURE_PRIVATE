@@ -1,6 +1,10 @@
 import AppKit
 import SwiftUI
 
+/// Whole numbers only; the release tag is vN and must match Info.plist (the workflow reads it there).
+let VERSION = 2
+let APP_NAME = "Mantra App Capture"
+
 @main
 struct MantraAppCaptureApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
@@ -21,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Also makes `swift run` (no .app bundle) behave like a normal windowed app.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        Updater.checkAtStart()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }

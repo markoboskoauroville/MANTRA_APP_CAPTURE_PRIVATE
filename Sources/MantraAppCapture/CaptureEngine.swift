@@ -44,7 +44,9 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate {
         configuration.queueDepth = 8
         configuration.pixelFormat = kCVPixelFormatType_32BGRA
         configuration.showsCursor = true
-        configuration.backgroundColor = CGColor(gray: 0, alpha: 1)
+        // `backgroundColor` is an unretained (assign) CGColorRef: a temporary colour is freed before
+        // ScreenCaptureKit reads it and the app crashes. CGColor.black is a long-lived constant.
+        configuration.backgroundColor = CGColor.black
         configuration.capturesAudio = true
         configuration.excludesCurrentProcessAudio = true
         configuration.sampleRate = 48_000
