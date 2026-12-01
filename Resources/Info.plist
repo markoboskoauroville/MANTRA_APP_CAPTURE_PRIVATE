@@ -19,9 +19,9 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>3</string>
+    <string>4</string>
     <key>CFBundleVersion</key>
-    <string>3</string>
+    <string>4</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSApplicationCategoryType</key>
@@ -30,6 +30,9 @@
     <true/>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
+    <!-- Needed to select the recording in the file manager (Finder or Path Finder). -->
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Mantra App Capture asks your file manager to select the latest recording.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Mantra App Capture records your microphone as a separate audio track next to the application's sound.</string>
 </dict>

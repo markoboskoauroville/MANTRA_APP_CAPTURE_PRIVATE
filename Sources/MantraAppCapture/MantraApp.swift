@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Whole numbers only; the release tag is vN and must match Info.plist (the workflow reads it there).
-let VERSION = 3
+let VERSION = 4
 let APP_NAME = "Mantra App Capture"
 
 @main
