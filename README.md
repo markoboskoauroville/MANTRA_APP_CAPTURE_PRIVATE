@@ -71,6 +71,12 @@ ties the permission to the code signature. Sign with a stable certificate to avo
 | OBS x264/VideoToolbox encoder + AAC encoder | `H264Encoder.swift`, `AudioPipeline.swift` |
 | OBS ffmpeg MKV muxer | `Sources/MatroskaKit` (own streaming Matroska writer) |
 
+## App icon
+
+`scripts/make_icon.py` draws the icon (an app window with a record dot and sound waves) and writes
+`Resources/AppIcon.iconset`; `build_app.sh` turns that into `AppIcon.icns`. The PNGs are committed, so
+Pillow is only needed if you want to change the design.
+
 ## Tests
 
 The muxer is plain Foundation code and is tested on Linux against real ffmpeg/ffprobe (track layout,

@@ -47,6 +47,8 @@ jobs:
         run: |
           APP="dist/Mantra App Capture.app"
           plutil -lint "$APP/Contents/Info.plist"
+          test -s "$APP/Contents/Resources/AppIcon.icns"
+          plutil -extract CFBundleIconFile raw "$APP/Contents/Info.plist" | grep -qx AppIcon
           lipo -info "$APP/Contents/MacOS/MantraAppCapture"
           lipo -info "$APP/Contents/MacOS/MantraAppCapture" | grep -q arm64
           lipo -info "$APP/Contents/MacOS/MantraAppCapture" | grep -q x86_64

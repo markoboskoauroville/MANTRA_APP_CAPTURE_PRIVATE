@@ -17,6 +17,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/MantraAppCapture" "$APP/Contents/MacOS/MantraAppCapture"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
+# App icon: Resources/AppIcon.iconset (made by scripts/make_icon.py) -> AppIcon.icns
+iconutil -c icns Resources/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
+
 IDENTITY="${CODESIGN_IDENTITY:--}"
 if [ "$IDENTITY" = "-" ]; then
   codesign --force --deep --sign - "$APP"
