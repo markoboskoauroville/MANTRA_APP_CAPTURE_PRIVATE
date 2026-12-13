@@ -138,6 +138,13 @@ struct ContentView: View {
                 }
                 Color.clear.frame(width: 1, height: 1)
             }
+            GridRow {
+                label("Pointer")
+                Toggle("Capture mouse", isOn: $model.captureMouse)
+                    .toggleStyle(.checkbox)
+                    .help("Draw the mouse pointer into the preview and the recording (applies live)")
+                Color.clear.frame(width: 1, height: 1)
+            }
         }
     }
 

@@ -63,6 +63,16 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(bitrateKbps, forKey: "bitrateKbps") }
     }
 
+    @Published var captureMouse: Bool = (UserDefaults.standard.object(forKey: "captureMouse") as? Bool) ?? true {
+        didSet {
+            if oldValue != captureMouse {
+                UserDefaults.standard.set(captureMouse, forKey: "captureMouse")
+                let on = captureMouse
+                Task { await hub.engine.setShowsCursor(on) }
+            }
+        }
+    }
+
     // MARK: State
 
     @Published private(set) var isRecording = false
@@ -232,6 +242,7 @@ final class AppModel: ObservableObject {
     private func startCapture() async {
         guard let display = displayObjects[selectedDisplay] else { return }
         let size = outputSize(for: display)
+        hub.engine.showsCursor = captureMouse
         let target = CaptureEngine.Target(
             display: display,
             applications: selectedApplication.isEmpty ? [] : (applicationObjects[selectedApplication] ?? []),

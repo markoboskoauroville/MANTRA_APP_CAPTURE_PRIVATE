@@ -23,6 +23,9 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate {
     var onStopped: (@Sendable (String) -> Void)?
 
     private var activeStream: SCStream?
+    private var activeConfiguration: SCStreamConfiguration?
+    /// Whether the pointer is drawn into the frames (the "Capture mouse" check box).
+    var showsCursor = true
     private var stopping = false
     private let videoQueue = DispatchQueue(label: "mantra.capture.video", qos: .userInteractive)
     private let audioQueue = DispatchQueue(label: "mantra.capture.audio", qos: .userInteractive)
@@ -43,7 +46,7 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate {
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(target.fps))
         configuration.queueDepth = 8
         configuration.pixelFormat = kCVPixelFormatType_32BGRA
-        configuration.showsCursor = true
+        configuration.showsCursor = showsCursor
         // `backgroundColor` is an unretained (assign) CGColorRef: a temporary colour is freed before
         // ScreenCaptureKit reads it and the app crashes. CGColor.black is a long-lived constant.
         configuration.backgroundColor = CGColor.black
@@ -58,12 +61,22 @@ final class CaptureEngine: NSObject, SCStreamOutput, SCStreamDelegate {
         stopping = false
         try await newStream.startCapture()
         activeStream = newStream
+        activeConfiguration = configuration
+    }
+
+    /// Applies the pointer setting to the running stream, also during a recording.
+    func setShowsCursor(_ on: Bool) async {
+        showsCursor = on
+        guard let stream = activeStream, let configuration = activeConfiguration else { return }
+        configuration.showsCursor = on
+        try? await stream.updateConfiguration(configuration)
     }
 
     func stop() async {
         stopping = true
         let current = activeStream
         activeStream = nil
+        activeConfiguration = nil
         if let current {
             try? await current.stopCapture()
         }
